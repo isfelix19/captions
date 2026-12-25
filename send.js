@@ -12,12 +12,17 @@
   const secrets = new URLSearchParams(location.hash.slice(1));
   history.replaceState(null, '', location.pathname);
   const password = secrets.get('p');
-  if (!password || !secrets.get('k')) {
+  // A link cut short or mistyped must say so, not leave a page that does nothing.
+  let raw = null;
+  try {
+    const text = (secrets.get('k') ?? '').replace(/-/g, '+').replace(/_/g, '/');
+    raw = Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
+  } catch { /* said below */ }
+  if (!password || raw?.length !== 32) {
     $('start').disabled = true;
     say('Open the full private link you were given.');
     return;
   }
-  const raw = Uint8Array.from(atob(secrets.get('k').replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
   const keyReady = crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt']);
 
   let running = null;
@@ -85,13 +90,19 @@
       $('stop').disabled = false;
       say('Connecting...');
 
-      const takeLock = async () => { run.lock = await navigator.wakeLock?.request('screen').catch(() => null); };
+      const takeLock = async () => {
+        const lock = await navigator.wakeLock?.request('screen').catch(() => null);
+        // Stop may have been pressed while waiting.
+        if (running === run) run.lock = lock;
+        else lock?.release().catch(() => {});
+      };
       await takeLock();
       document.addEventListener('visibilitychange', () => {
         if (running === run && document.visibilityState === 'visible') takeLock();
       });
 
       const key = await keyReady;
+      if (running !== run) return;
       const session = crypto.getRandomValues(new Uint8Array(8));
       let sequence = 0;
       let waiting = 0;

@@ -1,7 +1,7 @@
 'use strict';
 
 (() => {
-  const MAX_LINES = 3000;
+  const MAX_LINES = 5000;
   const TEXT = window.LANGUAGE_TEXT;
   const LANGUAGES = Object.keys(TEXT);
   // A sender must supply these. Any other language falls back to English when it is missing.
