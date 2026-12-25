@@ -86,7 +86,4 @@
   else Object.defineProperty(window, 'LANGUAGE_TEXT', { value: TEXT });
 })();
 
-for (const code of Object.keys(window.LANGUAGE_TEXT)) {
-  if (code !== 'en' && code !== 'es') delete window.LANGUAGE_TEXT[code];
-  else window.LANGUAGE_TEXT[code].title = window.LANGUAGE_TEXT[code].title.replace(/ \(.*\)$/, '');
-}
+for (const t of Object.values(window.LANGUAGE_TEXT)) t.title = t.title.replace(/ *[(（][^)）]*[)）]$/, '');

@@ -63,6 +63,9 @@
   const start = async () => {
     $('start').disabled = true;
     let stream;
+    // Made and started before anything is waited for: Safari only allows it from the press.
+    const context = new AudioContext();
+    context.resume();
     try {
       const device = $('device').value;
       stream = await navigator.mediaDevices.getUserMedia({
@@ -72,12 +75,11 @@
         },
       });
       await listInputs();
-      const context = new AudioContext();
       await context.audioWorklet.addModule('worklet.js');
       const node = new AudioWorkletNode(context, 'pcm');
       context.createMediaStreamSource(stream).connect(node);
       node.connect(context.destination);
-      await context.resume();
+      context.resume();
       const run = { stream, context, lock: null };
       running = run;
       $('stop').disabled = false;
@@ -98,7 +100,7 @@
       // A browser can stop the sound without saying so.
       run.watch = setInterval(() => {
         if (Date.now() - blockAt < 3000) return;
-        say('No sound is coming from the input. Press Stop, then Start.');
+        say(`No sound is coming from the input (audio ${context.state}). Press Stop, then Start.`);
         context.resume();
       }, 1000);
       stream.getAudioTracks()[0].onended = () => stop('The audio input was unplugged.');
@@ -136,6 +138,7 @@
       };
     } catch (error) {
       stream?.getTracks().forEach((t) => t.stop());
+      context.close();
       stop(`Could not start: ${error.name}. Allow the microphone and try again.`);
     }
   };
