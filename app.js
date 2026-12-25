@@ -120,7 +120,7 @@
 
     const node = document.createElement('p');
     seen.add(id);
-    const line = { text, node, missing };
+    const line = { id, text, node, missing };
     // While the screen reader is silenced, hold new captions so they are still announced.
     // An open menu makes the captions inert, so they are held until it closes.
     waiting.push(line);
@@ -158,6 +158,22 @@
 
   const release = () => {
     if (!muted && !menu.open) waiting.splice(0).forEach(show);
+  };
+
+  // Languages that arrive after their caption, which showed English in the meantime.
+  const updateCaption = (id, texts) => {
+    const line = lines.find((l) => l.id === id) || waiting.find((l) => l.id === id);
+    if (!line) return;
+    for (const code of [...line.missing]) {
+      const text = cleanCaption(texts[code]);
+      if (text === null) continue;
+      line.text[code] = text;
+      line.missing.splice(line.missing.indexOf(code), 1);
+    }
+    if (lines.includes(line)) {
+      paint(line);
+      keepPosition();
+    }
   };
 
   const clearCaptions = () => {
@@ -286,6 +302,7 @@
 
   Object.defineProperties(window, {
     addCaption: { value: addCaption },
+    updateCaption: { value: updateCaption },
     endTalk: { value: endTalk }
   });
 })();

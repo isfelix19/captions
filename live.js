@@ -72,6 +72,7 @@
         if (shown !== 'paused') notice('');
       }
     }
+    if (message.type === 'more' && message.of > clearedAt) window.updateCaption(message.of, message);
     if (message.type === 'clear' && message.id > clearedAt) {
       clearedAt = message.id;
       // Reloading is what surely drops captions still waiting behind an open menu. After it
@@ -98,12 +99,17 @@
   // The last caption received, so that a new connection is not sent everything again.
   let after = '';
   let retry = 0;
+  // The language on screen goes with the connection, so that only languages in use are translated.
+  const chosen = () => document.getElementById?.('quick-lang')?.value ?? '';
+  let told = '';
   const connect = () => {
     clearTimeout(retry);
     retry = 0;
     source?.close();
     heardAt = Date.now();
-    source = new EventSource(after ? `${relay}/events?after=${encodeURIComponent(after)}` : `${relay}/events`);
+    told = chosen();
+    const query = new URLSearchParams({ ...(after && { after }), ...(told && { lang: told }) }).toString();
+    source = new EventSource(query ? `${relay}/events?${query}` : `${relay}/events`);
     source.onmessage = ({ data, lastEventId }) => {
       if (lastEventId) after = lastEventId;
       order = order.then(() => receive(data)).catch(() => {});
@@ -115,6 +121,8 @@
     };
   };
   connect();
+  new MutationObserver(() => { if (chosen() !== told) connect(); })
+    .observe(document.documentElement, { attributeFilter: ['lang'] });
   // A phone that slept or changed network can hold a dead connection without knowing.
   const check = () => {
     if (Date.now() - heardAt <= QUIET_MS) return;
