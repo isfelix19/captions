@@ -1,0 +1,212 @@
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #111111;
+  --line: #555555;
+  --on-bg: #00336b;
+  --on-fg: #ffffff;
+  --caption: 1.25rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #000000;
+    --fg: #f5f5f5;
+    --line: #aaaaaa;
+    --on-bg: #9ecbff;
+    --on-fg: #000000;
+  }
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --fg: #f5f5f5;
+  --line: #aaaaaa;
+  --on-bg: #9ecbff;
+  --on-fg: #000000;
+}
+
+:root[data-size="0"] { --caption: 1rem; }
+:root[data-size="2"] { --caption: 1.6rem; }
+:root[data-size="3"] { --caption: 2rem; }
+:root[data-size="4"] { --caption: 2.5rem; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, sans-serif;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  padding: 0.5rem 0.35rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  background: #ffd54a;
+  color: #000000;
+  border-radius: 4px;
+}
+
+.group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+select {
+  min-height: 44px;
+  padding: 0 0.4rem;
+  font: inherit;
+  background: var(--bg);
+  color: var(--fg);
+  border: 2px solid var(--line);
+  border-radius: 8px;
+}
+
+/* Tight enough for the longest name, Bahasa Indonesia, on a 375px phone. */
+header button { padding-inline: 0.25rem; }
+header .badge { padding-inline: 0.25rem; }
+header .group { gap: 0.25rem; }
+#quick-lang { flex: 1; min-width: 0; max-width: 11rem; padding-inline: 0.2rem; font-size: 0.9rem; text-overflow: ellipsis; }
+#menu-lang { width: 100%; }
+
+dialog {
+  width: min(24rem, calc(100% - 2rem));
+  overflow-y: auto;
+  padding: 0.75rem;
+  background: var(--bg);
+  color: var(--fg);
+  border: 2px solid var(--line);
+  border-radius: 8px;
+}
+
+dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+h1, h2 { margin: 0; font-size: 1.1rem; }
+h2 { margin: 1rem 0 0.5rem; font-size: 1rem; }
+
+button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.4rem 0.8rem;
+  font: inherit;
+  background: var(--bg);
+  color: var(--fg);
+  border: 2px solid var(--line);
+  border-radius: 8px;
+}
+
+button[aria-pressed="true"], #latest {
+  background: var(--on-bg);
+  color: var(--on-fg);
+  border-color: var(--on-bg);
+}
+
+button[aria-disabled="true"] { border-style: dotted; }
+
+button:focus-visible, select:focus-visible, #log:focus-visible {
+  outline: 3px solid var(--fg);
+  outline-offset: 2px;
+}
+
+#log:focus-visible { outline-offset: -3px; }
+
+main {
+  position: relative;
+  flex: 1;
+  min-height: 10rem;
+  display: flex;
+  flex-direction: column;
+}
+
+#log {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.75rem;
+  font-size: var(--caption);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+#log p {
+  margin: 0 0 0.8em;
+  padding-inline-start: 0.5rem;
+  border-inline-start: 3px solid transparent;
+  white-space: pre-line;
+}
+
+/* Marks the newest caption, so the eye finds its place again. */
+#log p:last-child { border-inline-start-color: var(--on-bg); }
+
+/* One flowing text, for reading the talk again. */
+#log[data-layout="paragraph"] p {
+  display: inline;
+  padding: 0;
+  border: 0;
+}
+
+#log[data-layout="paragraph"] p::after { content: " "; }
+#log[data-layout="paragraph"] p:lang(zh)::after { content: ""; }
+
+#log[data-layout="paragraph"] p:last-child {
+  /* Longhands: older iPhones reject the shorthand. */
+  text-decoration-line: underline;
+  text-decoration-color: var(--on-bg);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.25em;
+}
+
+/* English standing in inside an Arabic page keeps its own line, or sentences read out of order. */
+:root[dir="rtl"] #log[data-layout="paragraph"] p[dir="ltr"] { display: block; }
+
+#latest {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+#status {
+  margin: 0;
+  padding: 0 0.75rem;
+}
+
+#status:not(:empty) {
+  padding: 0.5rem 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

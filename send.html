@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://15-135-203-25.sslip.io; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="relay" content="https://15-135-203-25.sslip.io">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Send church audio</title>
+<link rel="stylesheet" href="app.css">
+<script src="send.js" defer></script>
+</head>
+<body>
+<main>
+  <h1>Send the preacher's microphone</h1>
+  <p><label for="device">Audio input</label> <select id="device"></select></p>
+  <p><button type="button" id="start">Start</button> <button type="button" id="stop" disabled>Stop</button></p>
+  <p><label for="level">Level</label> <meter id="level" min="0" max="0.3"></meter></p>
+  <p id="state" role="status">Stopped.</p>
+  <p>Keep this computer awake and this window open. Press Stop when the talk ends.</p>
+</main>
+<noscript><p>This page needs JavaScript.</p></noscript>
+</body>
+</html>

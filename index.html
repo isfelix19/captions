@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://15-135-203-25.sslip.io; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta name="relay" content="https://15-135-203-25.sslip.io">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Live captions</title>
+<link rel="stylesheet" href="app.css">
+<script src="languages.js" defer></script>
+<script src="expiry.js" defer></script>
+<script src="caption.js" defer></script>
+<script src="app.js" defer></script>
+<script src="live.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="group" id="size-group" role="group" aria-label="Text size">
+    <button type="button" id="size-down" aria-label="Smaller text">A&minus;</button>
+    <button type="button" id="size-up" aria-label="Larger text">A+</button>
+  </div>
+  <select id="quick-lang" aria-label="Language"></select>
+  <button type="button" id="menu-open" aria-haspopup="dialog" aria-label="Menu"><span aria-hidden="true">&#9776;</span></button>
+</header>
+<main>
+  <div id="log" role="log" aria-live="polite" aria-label="Captions" tabindex="0"></div>
+  <button type="button" id="latest" hidden>Latest</button>
+</main>
+<p id="status" role="status"></p>
+<dialog id="menu" aria-labelledby="menu-title">
+  <div class="top">
+    <h1 id="menu-title">Menu</h1>
+    <button type="button" id="menu-close">Close</button>
+  </div>
+  <h2 id="language-title">Language</h2>
+  <select id="menu-lang" aria-labelledby="language-title"></select>
+  <h2 id="theme-title">Theme</h2>
+  <div class="group" id="theme-group" role="group" aria-labelledby="theme-title">
+    <button type="button" id="theme-auto" value="auto">Auto</button>
+    <button type="button" id="theme-light" value="light">Light</button>
+    <button type="button" id="theme-dark" value="dark">Dark</button>
+  </div>
+  <h2 id="layout-title">Layout</h2>
+  <div class="group" id="layout-group" role="group" aria-labelledby="layout-title">
+    <button type="button" id="layout-lines" value="lines">Lines</button>
+    <button type="button" id="layout-paragraph" value="paragraph">Paragraph</button>
+  </div>
+  <h2 id="about-title">About and privacy</h2>
+  <p id="about"></p>
+</dialog>
+<noscript><p>This page needs JavaScript.</p></noscript>
+</body>
+</html>
