@@ -186,6 +186,45 @@ main {
 /* English standing in inside an Arabic page keeps its own line, or sentences read out of order. */
 :root[dir="rtl"] #log[data-layout="paragraph"] p[dir="ltr"] { display: block; }
 
+button.ref { font-size: 0.8em; border-color: var(--on-bg); }
+
+/* A panel under the captions, not a window over them: the two share the screen. */
+#verse[open] { display: flex; flex-direction: column; gap: 0.5rem; }
+:root:not([data-verse="window"]) #verse[open] {
+  position: static;
+  flex: 1;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  border-width: 3px 0 0;
+  border-radius: 0;
+}
+:root:not([data-verse="window"]) body:has(#verse[open]) main { min-height: 6rem; }
+body:has(#verse[data-full]) main { display: none; }
+#verse .top > div { display: flex; gap: 0.5rem; }
+:root[data-verse="window"] #verse { height: min(40rem, calc(100% - 2rem)); }
+:root[data-verse="window"] #verse-expand { display: none; }
+
+/* A sideways phone is too short to stack, so the verse sits beside the captions. */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root:not([data-verse="window"]) body:has(#verse[open]) {
+    display: grid;
+    grid-template: "head head" auto "captions verse" minmax(0, 1fr) "status verse" auto / minmax(0, 1fr) minmax(0, 1fr);
+  }
+  :root:not([data-verse="window"]) body:has(#verse[open]) header { grid-area: head; }
+  :root:not([data-verse="window"]) body:has(#verse[open]) main { grid-area: captions; min-height: 0; }
+  :root:not([data-verse="window"]) body:has(#verse[open]) #status { grid-area: status; }
+  :root:not([data-verse="window"]) #verse[open] { grid-area: verse; height: 100%; border-width: 0; border-inline-start-width: 3px; }
+  :root:not([data-verse="window"]) body:has(#verse[data-full]) #verse { grid-column: 1 / -1; }
+}
+#verse-text { flex: 1; min-height: 0; overflow-y: auto; font-size: var(--caption); line-height: 1.5; }
+#verse-text p { margin: 0 0 0.5em; padding-inline-start: 0.5rem; border-inline-start: 3px solid transparent; }
+#verse-text p.said { border-inline-start-color: var(--on-bg); font-weight: 600; }
+button:disabled { opacity: 0.4; }
+
 #latest {
   position: absolute;
   bottom: 0.75rem;

@@ -7,12 +7,12 @@
     en: {
       paused: 'Captions are paused.', interrupted: 'Captions are interrupted.',
       offline: 'No connection to the church. Retrying.', nokey: 'Scan the QR code again.',
-      cleared: 'Captions were removed.',
+      cleared: 'Captions were removed.', outdated: 'This page is out of date. Scan the QR code again.',
     },
     es: {
       paused: 'Subtítulos en pausa.', interrupted: 'Subtítulos interrumpidos.',
       offline: 'Sin conexión con la iglesia. Reintentando.', nokey: 'Escanea el código QR otra vez.',
-      cleared: 'Se borraron los subtítulos.',
+      cleared: 'Se borraron los subtítulos.', outdated: 'Esta página está desactualizada. Escanea el código QR otra vez.',
     },
   };
   const line = document.createElement('p');
@@ -20,13 +20,15 @@
   line.style.padding = '0 1rem';
   document.querySelector('main').after(line);
   let shown = '';
+  /** Set when this page cannot remove a caption: that notice then stays. */
+  let outdated = false;
   const paint = () => {
     const words = NOTICES[document.documentElement.lang.startsWith('es') ? 'es' : 'en'];
     const text = shown ? words[shown] : '';
     if (line.textContent !== text) line.textContent = text;
     line.hidden = !shown;
   };
-  const notice = (key) => { shown = key; paint(); };
+  const notice = (key) => { shown = outdated ? 'outdated' : key; paint(); };
   new MutationObserver(paint).observe(document.documentElement, { attributeFilter: ['lang'] });
   notice('');
 
@@ -58,6 +60,21 @@
   let heardAt = Date.now();
   let order = Promise.resolve();
 
+  // An older copy of app.js, kept by the phone, cannot remove one caption. One reload fetches it
+  // again. Never a second one: if it is still old, or that cannot be remembered, say so.
+  const reloadOnce = () => {
+    try {
+      if (!sessionStorage.getItem('reloaded')) {
+        sessionStorage.setItem('reloaded', '1');
+        return location.reload();
+      }
+    } catch {
+      // Private windows may refuse storage.
+    }
+    outdated = true;
+    notice('outdated');
+  };
+
   const receive = async (data) => {
     const { m, s } = JSON.parse(data);
     const signed = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-384' }, publicKey,
@@ -65,6 +82,10 @@
     if (!signed) return;
     const message = JSON.parse(m);
     if (!(Date.now() - message.id < MAX_AGE_MS)) return;
+    // Last night's captions must not come back on a phone opened after midnight.
+    // Only captions: an old state still says the talk ended or is paused.
+    const words = message.type === 'caption' || message.type === 'more';
+    if (words && Date.now() >= window.clearAt(window.expiryAfter(message.id), message.id)) return;
     if (message.type === 'caption' && message.id > clearedAt) {
       if (window.addCaption(message)) {
         onScreen = true;
@@ -73,6 +94,10 @@
       }
     }
     if (message.type === 'more' && message.of > clearedAt) window.updateCaption(message.of, message);
+    if (message.type === 'remove' && message.of > clearedAt) {
+      if (window.removeCaption) window.removeCaption(message.of);
+      else reloadOnce();
+    }
     if (message.type === 'clear' && message.id > clearedAt) {
       clearedAt = message.id;
       // Reloading is what surely drops captions still waiting behind an open menu. After it
@@ -114,10 +139,11 @@
       if (lastEventId) after = lastEventId;
       order = order.then(() => receive(data)).catch(() => {});
     };
-    // The browser retries by itself unless the server refused the connection.
+    // The browser retries by itself unless the server refused the connection. The random part
+    // keeps a church full of phones from all coming back at once.
     source.onerror = () => {
       if (!ended) notice('offline');
-      if (source.readyState === EventSource.CLOSED && !retry) retry = setTimeout(connect, 5000);
+      if (source.readyState === EventSource.CLOSED && !retry) retry = setTimeout(connect, 5000 + Math.random() * 5000);
     };
   };
   connect();

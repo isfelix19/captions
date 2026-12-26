@@ -8,6 +8,7 @@
   const REQUIRED = ['en', 'es'];
   const THEMES = ['auto', 'light', 'dark'];
   const LAYOUTS = ['lines', 'paragraph'];
+  const VIEWS = ['split', 'window'];
 
   const $ = (id) => document.getElementById(id);
   const log = $('log');
@@ -114,7 +115,8 @@
     for (const code of missing) text[code] = text.en;
 
     lastAt = Date.now();
-    if (!expiresAt) expiresAt = expiryAfter(lastAt);
+    // The caption's number is the time it was made, which may be before the midnight just passed.
+    if (!expiresAt) expiresAt = expiryAfter(id);
     if (statusKey) setStatus('');
     keepAwake();
 
@@ -122,7 +124,8 @@
     seen.add(id);
     const line = { id, text, node, missing };
     // While the screen reader is silenced, hold new captions so they are still announced.
-    // An open menu makes the captions inert, so they are held until it closes.
+    // An open menu or verse window makes the captions inert, so they are held until it
+    // closes. The split screen verse sits beside them and holds nothing.
     waiting.push(line);
     release();
     return true;
@@ -131,6 +134,7 @@
   // Text standing in for a missing language is marked as English, for direction and screen readers.
   const paint = (line) => {
     line.node.textContent = line.text[lang];
+    window.addVerseButtons?.(line.node, line.text);
     if (line.missing.includes(lang)) {
       line.node.lang = 'en-AU';
       line.node.dir = 'ltr';
@@ -157,7 +161,8 @@
   };
 
   const release = () => {
-    if (!muted && !menu.open) waiting.splice(0).forEach(show);
+    const covered = menu.open || ($('verse')?.open && document.documentElement.dataset.verse === 'window');
+    if (!muted && !covered) waiting.splice(0).forEach(show);
   };
 
   // Languages that arrive after their caption, which showed English in the meantime.
@@ -174,6 +179,18 @@
       paint(line);
       keepPosition();
     }
+  };
+
+  // One caption taken back by the Mac, whether on screen or still held behind the menu. Its
+  // number stays seen, so that it cannot come back.
+  const removeCaption = (id) => {
+    if (!Number.isSafeInteger(id)) return;
+    seen.add(id);
+    for (const list of [lines, waiting]) {
+      const at = list.findIndex((l) => l.id === id);
+      if (at >= 0) list.splice(at, 1)[0].node.remove();
+    }
+    keepPosition();
   };
 
   const clearCaptions = () => {
@@ -199,6 +216,14 @@
     if (expiresAt) setStatus('ending');
   };
 
+  const setVerseView = (next) => {
+    // An open verse keeps the shape it was opened in, so close it first.
+    if (next !== document.documentElement.dataset.verse && $('verse').open) $('verse').close();
+    document.documentElement.dataset.verse = next;
+    remember('verse', next);
+    for (const view of VIEWS) $(`verse-view-${view}`).setAttribute('aria-pressed', String(view === next));
+  };
+
   const draw = () => {
     const t = TEXT[lang];
     document.documentElement.lang = t.locale;
@@ -211,6 +236,7 @@
     $('menu-open').setAttribute('aria-label', t.menu);
     $('menu-title').textContent = t.menu;
     $('menu-close').textContent = t.close;
+    if ($('verse-close')) $('verse-close').textContent = t.close;
     $('language-title').textContent = t.language;
     $('size-group').setAttribute('aria-label', t.size);
     $('size-down').setAttribute('aria-label', t.smaller);
@@ -219,10 +245,13 @@
     for (const theme of THEMES) $(`theme-${theme}`).textContent = t[theme];
     $('layout-title').textContent = t.layout;
     for (const layout of LAYOUTS) $(`layout-${layout}`).textContent = t[layout];
+    $('verse-view-title').textContent = t.verseView;
+    for (const view of VIEWS) $(`verse-view-${view}`).textContent = t[view];
     $('about-title').textContent = t.aboutTitle;
     $('about').textContent = t.about;
     latest.textContent = t.latest;
     lines.forEach(paint);
+    window.redrawVerse?.();
     setStatus(statusKey);
   };
 
@@ -273,6 +302,8 @@
   }
   for (const theme of THEMES) $(`theme-${theme}`).addEventListener('click', () => setTheme(theme));
   for (const layout of LAYOUTS) $(`layout-${layout}`).addEventListener('click', () => setLayout(layout));
+  for (const view of VIEWS) $(`verse-view-${view}`).addEventListener('click', () => setVerseView(view));
+  $('verse').addEventListener('close', release);
   $('menu-open').addEventListener('click', () => menu.showModal());
   $('menu-close').addEventListener('click', () => menu.close());
   menu.addEventListener('close', release);
@@ -287,6 +318,8 @@
     if (atBottom) latest.hidden = true;
   });
   window.addEventListener('resize', keepPosition);
+  // The verse panel opening or closing resizes the captions without a window resize.
+  if (window.ResizeObserver) new ResizeObserver(keepPosition).observe(log);
   document.addEventListener('visibilitychange', () => {
     checkExpiry();
     // The browser drops the wake lock when the page is hidden.
@@ -299,10 +332,12 @@
   setSize(size);
   setTheme(recall('theme', THEMES) || 'auto');
   setLayout(recall('layout', LAYOUTS) || 'lines');
+  setVerseView(recall('verse', VIEWS) || 'split');
 
   Object.defineProperties(window, {
     addCaption: { value: addCaption },
     updateCaption: { value: updateCaption },
+    removeCaption: { value: removeCaption },
     endTalk: { value: endTalk }
   });
 })();

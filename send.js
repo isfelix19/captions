@@ -61,12 +61,14 @@
     }
     $('start').disabled = false;
     $('stop').disabled = true;
+    $('device').disabled = false;
     $('level').value = 0;
     say(message || 'Stopped.');
   };
 
   const start = async () => {
     $('start').disabled = true;
+    $('device').disabled = true;
     let stream;
     // Made and started before anything is waited for: Safari only allows it from the press.
     const context = new AudioContext();
@@ -150,7 +152,7 @@
     } catch (error) {
       stream?.getTracks().forEach((t) => t.stop());
       context.close();
-      stop(`Could not start: ${error.name}. Allow the microphone and try again.`);
+      stop(`Could not start: ${error.name}. Allow the microphone for this page, then press Start. If it still fails, open your private link again.`);
     }
   };
 
@@ -160,6 +162,6 @@
   // Asking once at the start makes the input names visible.
   navigator.mediaDevices.getUserMedia({ audio: true })
     .then((s) => s.getTracks().forEach((t) => t.stop()))
-    .catch(() => say('Allow the microphone, then reload this page.'))
+    .catch(() => say('Allow the microphone for this page, then press Start. If it still fails, open your private link again.'))
     .finally(listInputs);
 })();

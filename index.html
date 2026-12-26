@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://15-135-203-25.sslip.io; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src https://15-135-203-25.sslip.io; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types bible">
 <meta name="relay" content="https://15-135-203-25.sslip.io">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,6 +12,8 @@
 <script src="languages.js" defer></script>
 <script src="expiry.js" defer></script>
 <script src="caption.js" defer></script>
+<script src="verses.js" defer></script>
+<script src="bible.js" defer></script>
 <script src="app.js" defer></script>
 <script src="live.js" defer></script>
 </head>
@@ -47,8 +49,28 @@
     <button type="button" id="layout-lines" value="lines">Lines</button>
     <button type="button" id="layout-paragraph" value="paragraph">Paragraph</button>
   </div>
+  <h2 id="verse-view-title">Bible verse</h2>
+  <div class="group" role="group" aria-labelledby="verse-view-title">
+    <button type="button" id="verse-view-split" value="split">Split screen</button>
+    <button type="button" id="verse-view-window" value="window">Window</button>
+  </div>
   <h2 id="about-title">About and privacy</h2>
   <p id="about"></p>
+</dialog>
+<dialog id="verse" aria-labelledby="verse-title">
+  <div class="top">
+    <h1 id="verse-title"></h1>
+    <div>
+      <button type="button" id="verse-expand" aria-pressed="false">&#8597;</button>
+      <button type="button" id="verse-close">Close</button>
+    </div>
+  </div>
+  <div id="verse-text"></div>
+  <div class="top">
+    <button type="button" id="verse-previous">&#8249;</button>
+    <span id="verse-version"></span>
+    <button type="button" id="verse-next">&#8250;</button>
+  </div>
 </dialog>
 <noscript><p>This page needs JavaScript.</p></noscript>
 </body>
