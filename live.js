@@ -133,8 +133,9 @@
     source?.close();
     heardAt = Date.now();
     told = chosen();
-    const query = new URLSearchParams({ ...(after && { after }), ...(told && { lang: told }) }).toString();
-    source = new EventSource(query ? `${relay}/events?${query}` : `${relay}/events`);
+    // v is the key from the QR code, without which the relay sends nothing.
+    const query = new URLSearchParams({ v: key, ...(after && { after }), ...(told && { lang: told }) });
+    source = new EventSource(`${relay}/events?${query}`);
     source.onmessage = ({ data, lastEventId }) => {
       if (lastEventId) after = lastEventId;
       order = order.then(() => receive(data)).catch(() => {});
